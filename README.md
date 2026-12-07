@@ -35,6 +35,13 @@ Kitab (کتاب — "book") is a local-first, open-source NotebookLM alternative
 
 ---
 
+## Requirements
+
+- **Python** — for the backend
+- **Node.js** — so the launcher (`run.bat` / `run.sh`) can build the frontend automatically
+
+---
+
 ## Quick Start
 
 ### One-Step Launch
@@ -62,12 +69,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-> **Note:** The repository includes a prebuilt frontend in `frontend/dist`. If you modify the frontend or need to rebuild it:
-> ```bash
-> cd frontend
-> npm install
-> npm run build
-> ```
+> **Note:** `run.bat` and `run.sh` automatically build the frontend when Node.js is installed; rebuilds are only needed after frontend changes.
 
 ---
 
