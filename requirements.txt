@@ -1,0 +1,36 @@
+# Kitab — dependencies
+# Only the packages we import directly.
+# The rest (onnxruntime, huggingface-hub, etc.) come along as sub-dependencies.
+
+# --- Web engine ---
+fastapi==0.141.1
+uvicorn==0.52.4
+python-multipart==0.0.32   # required for file uploads
+pydantic==2.13.4
+
+# --- Desktop window ---
+pywebview==6.2.1
+
+# --- Document parsing ---
+pymupdf==1.28.2            # PDF -> text
+
+# --- Embeddings + search ---
+fastembed==0.8.0           # ONNX, CPU-only, no torch needed
+numpy==2.5.2
+
+# --- Settings (encrypted API keys) ---
+cryptography==50.0.1
+httpx==0.28.1              # talks to the LLM providers
+
+# --- Extra source types ---
+python-docx==1.2.0             # Word documents
+trafilatura==2.2.0             # web pages, main-content extraction
+youtube-transcript-api==1.2.4  # YouTube captions
+
+# --- Audio overviews ---
+piper-tts==1.7.0               # ONNX text-to-speech, no torch
+edge-tts==7.4.2                # online neural TTS for Urdu & Hindi
+miniaudio==1.73                # decode edge-tts MP3 -> PCM WAV in memory
+
+# --- Testing ---
+pytest==9.2.0

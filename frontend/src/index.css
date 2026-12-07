@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+  Kitab's look: "warm paper".
+  Light = cream paper + ink
+  Dark  = warm charcoal + amber
+
+  NOTE: there is no Google Fonts link -- the app has to work offline,
+  so system fonts only.
+*/
+
+@theme {
+  --color-paper:   #faf7f0;   /* page background */
+  --color-surface: #ffffff;   /* cards, panels */
+  --color-raised:  #f3eee2;   /* hover, subtle fills */
+  --color-ink:     #201c17;   /* primary text */
+  --color-muted:   #6d6357;   /* secondary text */
+  --color-line:    #e6ddcc;   /* borders */
+  --color-accent:  #b45309;   /* amber -- links, actions */
+  --color-accentbg:#fbf0dd;   /* soft accent background */
+  --color-danger:  #b3261e;
+
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper:   #141110;
+    --color-surface: #1c1815;
+    --color-raised:  #262019;
+    --color-ink:     #ece4d8;
+    --color-muted:   #9a8f80;
+    --color-line:    #322b23;
+    --color-accent:  #e0a458;
+    --color-accentbg:#2a2015;
+    --color-danger:  #f2857c;
+  }
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* thin, unobtrusive scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* desktop app -- allow text selection only where it makes sense */
+button, .no-select { user-select: none; }

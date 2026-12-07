@@ -1,0 +1,22 @@
+# Kitab - local user data, never commit
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.backup
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Secrets
+.env
+.env.*
