@@ -18,6 +18,8 @@ export default function NotebookView({ id, onBack, onSettings }) {
   const [searching, setSearching] = useState(false)
   const [viewer, setViewer] = useState(null)            // { sourceId, seq } -- set by a citation click
   const [studioOpen, setStudioOpen] = useState(false)   // responsive drawer below lg width
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState(null)
 
   const loadSources = useCallback(async () => {
     const list = await api.listSources(id)
@@ -94,6 +96,26 @@ export default function NotebookView({ id, onBack, onSettings }) {
           <Icon.Search width={15} height={15} />
         </button>
         <button
+          onClick={async () => {
+            setExporting(true)
+            setExportError(null)
+            try {
+              await api.exportNotebook(id, notebook.title)
+            } catch (err) {
+              setExportError(err.message)
+            } finally {
+              setExporting(false)
+            }
+          }}
+          disabled={exporting}
+          title="Export notebook (.kitab)"
+          className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium
+                     text-muted hover:bg-raised hover:text-ink disabled:opacity-50"
+        >
+          {exporting ? <Spinner /> : <Icon.Download width={15} height={15} />}
+          <span className="hidden sm:inline">Export</span>
+        </button>
+        <button
           onClick={() => setStudioOpen((v) => !v)}
           title="Toggle Studio"
           className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium lg:hidden ${
@@ -108,6 +130,15 @@ export default function NotebookView({ id, onBack, onSettings }) {
           <Icon.Gear />
         </button>
       </header>
+
+      {exportError && (
+        <div className="flex items-center justify-between border-b border-danger/30 bg-danger/5 px-4 py-1.5 text-xs text-danger">
+          <span>Export failed: {exportError}</span>
+          <button onClick={() => setExportError(null)} className="text-danger/70 hover:text-danger">
+            <Icon.X width={14} height={14} />
+          </button>
+        </div>
+      )}
 
       {/* ---- three columns ---- */}
       <div className="relative flex min-h-0 flex-1">

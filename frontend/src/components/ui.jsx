@@ -25,6 +25,8 @@ export const Icon = {
   PlayArrow:(p) => <svg {...ico} {...p} fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>,
   Pause: (p) => <svg {...ico} {...p} fill="currentColor"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg>,
   Search:(p) => <svg {...ico} {...p}><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>,
+  Download:(p) => <svg {...ico} {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>,
+  Upload:(p) => <svg {...ico} {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>,
 }
 
 export function Spinner({ className = '' }) {

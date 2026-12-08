@@ -5,14 +5,16 @@ import os
 import shutil
 import uuid
 from datetime import datetime
+from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from backend.config import FILES_DIR, SAMPLES_DIR
 from backend.db import queries as q
 from backend.db.database import compact
-from backend.services import ingest, ingest_worker
+from backend.services import archive, ingest, ingest_worker
 from backend.utils.files import remove_files, safe_filename
 
 router = APIRouter(prefix="/api/notebooks", tags=["notebooks"])
@@ -68,6 +70,36 @@ def load_sample_notebook():
         ingest_worker.submit(src_id, ingest_worker.process_file, raw_path, fname)
 
     return q.get_notebook(nb_id)
+
+
+@router.post("/import")
+async def import_notebook(file: UploadFile = File(...)):
+    """Restore a notebook from an uploaded .kitab archive."""
+    raw = await file.read()
+    try:
+        return archive.import_notebook(raw)
+    except archive.ArchiveError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@router.get("/{nb_id}/export")
+def export_notebook(nb_id: str):
+    """Download a notebook and all its data/files as a portable .kitab archive."""
+    try:
+        payload, filename = archive.export_notebook(nb_id)
+    except KeyError:
+        raise HTTPException(404, "Notebook not found")
+    ascii_name = filename.encode("ascii", "ignore").decode("ascii").strip()
+    if not ascii_name or ascii_name == ".kitab":
+        ascii_name = "notebook.kitab"
+    elif not ascii_name.endswith(".kitab"):
+        ascii_name = f"{ascii_name}.kitab"
+    disp = f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename)}'
+    return Response(
+        content=payload,
+        media_type="application/zip",
+        headers={"Content-Disposition": disp},
+    )
 
 
 @router.get("")

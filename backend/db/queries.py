@@ -104,6 +104,16 @@ def list_sources(nb_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def list_sources_full(nb_id: str) -> list[dict]:
+    """Every source row in a notebook with all columns (used for export)."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM sources WHERE notebook_id = ? ORDER BY created_at",
+            (nb_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def get_source(src_id: str) -> dict | None:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM sources WHERE id = ?", (src_id,)).fetchone()
@@ -201,6 +211,16 @@ def fetch_source_chunks(src_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def fetch_source_chunks_full(src_id: str) -> list[dict]:
+    """All chunks of one source including raw embedding BLOBs (used for export)."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, seq, text, page, embedding FROM chunks WHERE source_id = ? ORDER BY seq",
+            (src_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 # ==================== SETTINGS ====================
 # One row, id = 1. `providers` is JSON: {provider_id: {api_key, base_url}}
 # where api_key is already encrypted by services.crypto.
@@ -279,12 +299,13 @@ def save_offline_mode(enabled: bool):
 
 # ==================== NOTES ====================
 
-def create_note(note_id: str, nb_id: str, title: str, content: str, now: str):
+def create_note(note_id: str, nb_id: str, title: str, content: str, now: str,
+                updated_at: str | None = None):
     with get_conn() as conn:
         conn.execute(
             "INSERT INTO notes (id, notebook_id, title, content, created_at, updated_at) "
             "VALUES (?, ?, ?, ?, ?, ?)",
-            (note_id, nb_id, title, content, now, now),
+            (note_id, nb_id, title, content, now, updated_at or now),
         )
 
 
@@ -405,6 +426,32 @@ def list_audio(nb_id: str) -> list[dict]:
             (nb_id,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def list_audio_full(nb_id: str) -> list[dict]:
+    """Every audio overview row in a notebook with all columns (used for export)."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM audio_overviews WHERE notebook_id = ? ORDER BY created_at",
+            (nb_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def import_audio_overview(
+    aid: str, nb_id: str, title: str, language: str, script: str | None,
+    file_path: str | None, duration_sec: float | None, status: str,
+    progress: str, model: str | None, created_at: str,
+):
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO audio_overviews "
+            "(id, notebook_id, title, language, script, file_path, duration_sec, "
+            "status, progress, model, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (aid, nb_id, title, language, script, file_path, duration_sec,
+             status, progress, model, created_at),
+        )
 
 
 def get_audio(aid: str) -> dict | None:

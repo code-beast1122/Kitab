@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { Button, Empty, ErrorNote, Icon, Spinner } from './ui.jsx'
 import { useConfirm } from './confirm.jsx'
@@ -9,9 +9,11 @@ export default function NotebookList({ onOpen, onSettings }) {
   const [error, setError] = useState(null)
   const [creating, setCreating] = useState(false)
   const [loadingSample, setLoadingSample] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [title, setTitle] = useState('')
   const [confirm, confirmDialog] = useConfirm()
   const [renamingId, setRenamingId] = useState(null)
+  const importInputRef = useRef(null)
 
   const load = () => api.listNotebooks().then(setNotebooks).catch(setError)
   useEffect(() => { load() }, [])
@@ -38,6 +40,20 @@ export default function NotebookList({ onOpen, onSettings }) {
       onOpen(nb.id)
     } catch (err) { setError(err.message) }
     finally { setLoadingSample(false) }
+  }
+
+  async function handleImportFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setImporting(true)
+    setError(null)
+    try {
+      const nb = await api.importNotebook(file)
+      await load()
+      onOpen(nb.id)
+    } catch (err) { setError(err.message) }
+    finally { setImporting(false) }
   }
 
   async function remove(e, nb) {
@@ -83,6 +99,16 @@ export default function NotebookList({ onOpen, onSettings }) {
         </Button>
         <Button type="button" onClick={loadSample} busy={loadingSample}>
           Load sample notebook
+        </Button>
+        <input
+          ref={importInputRef}
+          type="file"
+          accept=".kitab,.zip"
+          onChange={handleImportFile}
+          className="hidden"
+        />
+        <Button type="button" onClick={() => importInputRef.current?.click()} busy={importing}>
+          <Icon.Upload width={15} height={15} /> Import
         </Button>
       </form>
 

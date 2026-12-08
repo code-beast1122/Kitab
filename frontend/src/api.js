@@ -30,6 +30,37 @@ export const api = {
   createNotebook: (title, description = '') =>
     req('/notebooks', { method: 'POST', ...json({ title, description }) }),
   loadSampleNotebook: () => req('/notebooks/sample', { method: 'POST' }),
+  importNotebook: (file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return req('/notebooks/import', { method: 'POST', body: fd })
+  },
+  async exportNotebook(id, fallbackTitle = 'notebook') {
+    const res = await fetch(`/api/notebooks/${id}/export`)
+    if (!res.ok) {
+      let msg = `${res.status} ${res.statusText}`
+      try {
+        const body = await res.json()
+        if (body?.detail) msg = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail)
+      } catch { /* not JSON */ }
+      throw new Error(msg)
+    }
+    const blob = await res.blob()
+    const disp = res.headers.get('Content-Disposition') || ''
+    const utf8Match = disp.match(/filename\*=UTF-8''([^;]+)/i)
+    const asciiMatch = disp.match(/filename="([^"]+)"/)
+    const filename = utf8Match
+      ? decodeURIComponent(utf8Match[1])
+      : (asciiMatch ? asciiMatch[1] : `${fallbackTitle}.kitab`)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
   renameNotebook: (id, title) => req(`/notebooks/${id}`, { method: 'PUT', ...json({ title }) }),
   deleteNotebook: (id) => req(`/notebooks/${id}`, { method: 'DELETE' }),
 
