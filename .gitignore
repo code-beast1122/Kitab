@@ -12,6 +12,7 @@ venv/
 __pycache__/
 *.pyc
 *.pyo
+tests/
 
 # Frontend
 frontend/node_modules/
